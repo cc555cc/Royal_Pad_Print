@@ -1,0 +1,4 @@
+<resources>
+    <!-- Only used for the moment before Compose draws. Colours are set in ui/theme/Theme.kt. -->
+    <style name="Theme.RoyalPadPrint" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
