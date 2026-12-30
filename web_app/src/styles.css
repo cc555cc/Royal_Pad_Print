@@ -1,0 +1,147 @@
+/* The same colours as the Android app's theme (Material 3), light and dark */
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fef7ff, #141218);
+  --dialog: light-dark(#ece6f0, #2b2930);
+  --text: light-dark(#1d1b20, #e6e0e9);
+  --muted: light-dark(#49454f, #cac4d0);
+  --outline: light-dark(#79747e, #938f99);
+  --line: light-dark(#cac4d0, #49454f);
+  --primary: light-dark(#6750a4, #d0bcff);
+  --on-primary: light-dark(#ffffff, #381e72);
+  --error: light-dark(#b3261e, #f2b8b5);
+  --success: light-dark(#00702a, #6fdc8c);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 16px/1.5 Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1, h2, p, ul { margin: 0; }
+h2 { font-size: 16px; }
+ul { padding: 0; list-style: none; }
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* ---- Layout: phone-sized, and centred on a computer ---- */
+.page { max-width: 600px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
+.full-height { min-height: 100dvh; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.wide-gap { gap: 16px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.center { display: flex; align-items: center; justify-content: center; }
+.tall { min-height: 50dvh; }
+.align-start { align-self: flex-start; }
+
+.muted { color: var(--muted); }
+.error { color: var(--error); }
+.success { color: var(--success); }
+.keep-lines { white-space: pre-line; }
+p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
+
+.top-bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 4px;
+  max-width: 600px; min-height: 64px; margin: 0 auto;
+  padding: env(safe-area-inset-top) 8px 0;
+  background: var(--surface);
+}
+.top-bar h1 { flex: 1; min-width: 0; padding: 8px; font-size: 22px; font-weight: 400; line-height: 1.25; }
+.back-button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; }
+
+/* ---- Buttons ---- */
+.button {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 60px; padding: 8px 16px;
+  border: 0; border-radius: 999px;
+  color: white; font-size: 18px; font-weight: 700; text-align: center; text-decoration: none;
+}
+.small-button { width: auto; min-height: 44px; padding: 8px 20px; font-size: 15px; font-weight: 500; }
+.blue { background: #00a7ff; }
+.green { background: #00ca1d; }
+.save { background: #2e7d32; }
+.remove { background: #c62828; }
+.primary { min-height: 52px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 500; }
+.button:disabled { background: color-mix(in srgb, var(--text) 12%, transparent); color: color-mix(in srgb, var(--text) 45%, transparent); }
+
+.text-button { flex: none; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 999px; background: none; color: var(--primary); font-size: 15px; font-weight: 500; }
+.outlined-button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--outline); border-radius: 999px; background: none; color: var(--primary); font-weight: 500; }
+.text-button.danger { color: var(--error); }
+.text-button:disabled, .outlined-button:disabled { color: color-mix(in srgb, var(--text) 45%, transparent); }
+
+/* ---- Text boxes ---- */
+.field { position: relative; margin-top: 8px; display: flex; align-items: center; border: 1px solid var(--outline); border-radius: 4px; }
+.field:focus-within { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.field label { position: absolute; top: -10px; left: 12px; padding: 0 4px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 20px; }
+.field:focus-within label { color: var(--primary); }
+.field input, .field textarea { flex: 1; width: 100%; min-width: 0; padding: 15px 16px; border: 0; outline: 0; background: none; resize: vertical; }
+.field:has(:disabled) { opacity: 0.5; }
+.field-trailing { display: flex; align-items: center; padding-right: 8px; }
+.large-text textarea { font-size: 24px; line-height: 1.3; }
+
+.radio-row { display: flex; gap: 32px; }
+.radio-row label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.radio-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+
+.suggestions { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.suggestions li + li { border-top: 1px solid var(--line); }
+.suggestions button { display: flex; flex-direction: column; width: 100%; padding: 12px; border: 0; background: none; text-align: left; }
+
+/* ---- Login and home ---- */
+.login { display: flex; flex-direction: column; justify-content: center; max-width: 448px; margin: 0 auto; padding: 24px; }
+.login h1 { font-size: 28px; font-weight: 400; }
+.home { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(100dvh - 64px); }
+.home .button { width: 80%; min-height: 64px; }
+/* White behind the logo, so its black letters can be read in dark mode */
+.home-logo { width: 100%; max-width: 380px; margin-bottom: 40px; padding: 10px; border-radius: 8px; background: light-dark(transparent, white); }
+
+/* ---- Search results ---- */
+.results { display: flex; flex-direction: column; gap: 12px; }
+.results a { display: flex; align-items: center; min-height: 80px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; color: inherit; font-size: 22px; line-height: 1.3; text-decoration: none; }
+@media (hover: hover) {
+  .results a:hover, .suggestions button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+}
+
+/* ---- Customer page ---- */
+.logos > li { padding: 12px 0 24px; border-bottom: 1px solid var(--line); }
+.logo-name { font-size: 28px; line-height: 1.3; }
+.imprint-text { font-size: 24px; font-weight: 700; text-align: center; white-space: pre-line; }
+.logo-picture { position: relative; display: grid; place-items: center; align-self: center; width: min(360px, 100%); aspect-ratio: 1; }
+.logo-picture > * { grid-area: 1 / 1; }
+.logo-picture img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.remove-picture { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #c62828; color: white; font-weight: 700; }
+
+/* ---- Add page ---- */
+.imprint-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.imprint-row strong, .imprint-row small { display: block; }
+.thumbnail { flex: none; width: 80px; height: 80px; object-fit: contain; }
+.text-thumbnail { display: grid; place-items: center; overflow: hidden; padding: 4px; border: 1px solid var(--outline); font-size: 14px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.chosen-picture { align-self: center; width: 200px; height: 200px; object-fit: contain; }
+
+/* ---- Windows, message and spinner ---- */
+dialog { width: min(400px, calc(100vw - 48px)); padding: 0; border: 0; border-radius: 28px; background: var(--dialog); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.dialog-body { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.dialog-body h2 { font-size: 24px; font-weight: 400; line-height: 1.3; }
+.dialog-body ul { margin: 8px 0; padding-left: 20px; list-style: disc; }
+.dialog-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.snackbar { position: fixed; z-index: 3; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; width: min(568px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 4px; background: light-dark(#322f35, #e6e0e9); color: light-dark(#f5eff7, #322f35); transform: translateX(-50%); }
+
+.spinner { display: inline-block; width: 40px; height: 40px; border: 4px solid var(--primary); border-right-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+.spinner.small { width: 20px; height: 20px; border-width: 2px; }
+.button .spinner { border-color: currentColor; border-right-color: transparent; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* See-through logos are often black: show them on white in dark mode */
+.logo-picture img, .chosen-picture, img.thumbnail { background: light-dark(transparent, white); }
