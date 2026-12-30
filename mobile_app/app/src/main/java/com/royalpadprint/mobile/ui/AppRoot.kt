@@ -15,7 +15,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.royalpadprint.mobile.data.Supabase
+import com.royalpadprint.mobile.ui.add_logo.AddLogoPage
 import com.royalpadprint.mobile.ui.company_info.CompanyPage
 import com.royalpadprint.mobile.ui.home.HomeScreen
 import com.royalpadprint.mobile.ui.login.LoginScreen
@@ -29,11 +31,15 @@ import kotlinx.serialization.Serializable
 object HomeRoute
 
 @Serializable
-object SearchRoute
+object AddLogoRoute
+
+// editMode = true when opened from "Update imprints": the company page then shows Edit buttons.
+@Serializable
+data class SearchRoute(val editMode: Boolean = false)
 
 // A data class (not object) because it carries which customer to show.
 @Serializable
-data class CompanyRoute(val customerId: Long, val customerName: String)
+data class CompanyRoute(val customerId: Long, val customerName: String, val editMode: Boolean = false)
 
 /**
  * Shows the login screen or the app, depending on whether staff are logged in.
@@ -70,15 +76,24 @@ private fun LoggedInApp() {
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = HomeRoute) {
         composable<HomeRoute> { 
-            HomeScreen(onSearchClick = { navController.navigate(SearchRoute) }) 
+            HomeScreen(
+                onSearchClick = { navController.navigate(SearchRoute(editMode=false)) },
+                onAddClick = { navController.navigate(AddLogoRoute) },
+                onUpdateClick = { navController.navigate(SearchRoute(editMode=true)) },
+            )
         }
-        composable<SearchRoute> {
-            SearchPage(onBack = { navController.popBackStack() },
-                       onCustomerClick = { navController.navigate(CompanyRoute(it.id, it.name)) },
+        composable<SearchRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<SearchRoute>()      // read the flag
+            SearchPage(
+                onBack = { navController.popBackStack() },
+                onCustomerClick = { navController.navigate(CompanyRoute(it.id, it.name, route.editMode)) },
             )
         }
         composable<CompanyRoute>{
             CompanyPage(onBack = {navController.popBackStack() })
+        }
+        composable<AddLogoRoute> {
+            AddLogoPage()
         }
     }
 }

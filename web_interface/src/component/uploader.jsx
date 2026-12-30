@@ -1,10 +1,144 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { saveCustomer } from '../saveCustomer.js'
+import { searchTextLogos } from '../searchTextLogos.js'
+
+function platesLabel(plateNumbers) {
+  if (plateNumbers.length === 0) return 'No plate yet'
+  return (plateNumbers.length === 1 ? 'Plate ' : 'Plates ') + plateNumbers.join(', ')
+}
+
+// The "Text to print" box. Works like a search bar: suggests the texts that already exist.
+// `existing` is the text logo that will be used, or null when a new one will be created.
+function TextImprintSearch({ text, existing, onChange }) {
+  const [suggestions, setSuggestions] = useState([]);
+  const [searchedText, setSearchedText] = useState('');   // what the last finished search was for
+  const [error, setError] = useState(null);
+  const timer = useRef(null);
+  const latestSearch = useRef(0);    // so a slow, older search can't replace a newer one
+
+  function handleType(value) {
+    onChange(value, null);
+    setError(null);
+    clearTimeout(timer.current);
+    const searchNumber = ++latestSearch.current;
+    const typed = value.trim();
+    if (typed === '') {
+      setSuggestions([]);
+      return;
+    }
+    timer.current = setTimeout(async () => {     // wait until typing pauses
+      try {
+        const found = await searchTextLogos(typed);
+        if (searchNumber !== latestSearch.current) return;
+        // typing the whole text is the same as picking it from the list
+        const same = found.find((logo) => logo.text.toLowerCase() === typed.toLowerCase());
+        if (same) onChange(value, same);
+        setSuggestions(found.filter((logo) => logo !== same).slice(0, 8));
+        setSearchedText(typed);
+      } catch (err) {
+        if (searchNumber !== latestSearch.current) return;
+        setSuggestions([]);
+        setError(`Couldn't search the existing texts: ${err.message}`);
+      }
+    }, 300);
+  }
+
+  function choose(logo) {
+    clearTimeout(timer.current);
+    latestSearch.current++;
+    setSuggestions([]);
+    onChange(logo.text, logo);
+  }
+
+  return (
+    <>
+      <label htmlFor="imprint-text">Text to print:</label>
+      <input
+        type="text"
+        id="imprint-text"
+        value={text}
+        onChange={(e) => handleType(e.target.value)}
+        placeholder="e.g. Edmonton"
+        autoComplete="off"
+        required
+        className="border rounded p-2"
+      />
+
+      {existing && (
+        <p className="text-sm text-green-700">
+          &quot;{existing.text}&quot; already exists and will be used. {platesLabel(existing.plateNumbers)}
+        </p>
+      )}
+      {!existing && text.trim() !== '' && searchedText === text.trim() && (
+        <p className="text-sm text-gray-600">&quot;{text.trim()}&quot; will be added as a new text.</p>
+      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {suggestions.length > 0 && (
+        <ul aria-label="Existing texts" className="border rounded divide-y">
+          {suggestions.map((logo) => (
+            <li key={logo.id}>
+              <button
+                type="button"
+                onClick={() => choose(logo)}
+                className="w-full text-left p-2 hover:bg-gray-100 cursor-pointer">
+                <span className="font-bold">{logo.text}</span>
+                <span className="block text-sm text-gray-600">{platesLabel(logo.plateNumbers)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+// One box per plate, with a button to add another
+function PlateNumberInputs({ plateNumbers, onChange, optional }) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2">{optional ? 'Extra Plate Numbers (optional):' : 'Plate Numbers:'}</legend>
+      {plateNumbers.map((number, index) => (
+        <div key={index} className="flex gap-2">
+          <input
+            type="text"
+            aria-label={`Plate number ${index + 1}`}
+            value={number}
+            onChange={(e) => onChange(plateNumbers.map((old, i) => (i === index ? e.target.value : old)))}
+            placeholder="e.g. ABC123"
+            className="border rounded p-2 flex-1"
+          />
+          {plateNumbers.length > 1 && (
+            <button
+              type="button"
+              onClick={() => onChange(plateNumbers.filter((_, i) => i !== index))}
+              className="text-red-600 px-2 cursor-pointer">
+              Remove
+            </button>
+          )}
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange([...plateNumbers, ''])}
+        disabled={plateNumbers.at(-1).trim() === ''}
+        className="self-start text-blue-600 cursor-pointer disabled:text-gray-400 disabled:cursor-not-allowed">
+        + Add another plate
+      </button>
+    </fieldset>
+  )
+}
 
 // Right side: form for adding one logo/text imprint to the list
 function ImprintForm({ onAdd }) {
   // which kind of imprint is being added: 'picture' (logo) or 'text'
   const [imprintType, setImprintType] = useState('picture');
+  const [text, setText] = useState('');
+  const [existingText, setExistingText] = useState(null);     // the text logo to reuse, if it already exists
+  const [plateNumbers, setPlateNumbers] = useState(['']);     // one item per box
+  const [error, setError] = useState(null);
+
+  const existing = imprintType === 'text' ? existingText : null;
 
   function handleSubmit(event) {
     event.preventDefault();          // stop the browser reloading the page
@@ -12,19 +146,36 @@ function ImprintForm({ onAdd }) {
     const data = new FormData(form);
     const image = data.get('imprint-image');
 
+    // the typed plates, plus the ones an existing text is already on: no blanks, no repeats
+    const allPlates = [...(existing?.plateNumbers ?? []), ...plateNumbers.map((n) => n.trim())];
+    const plates = [...new Set(allPlates.filter((n) => n !== ''))];
+    if (plates.length === 0) {
+      setError('Enter at least one plate number.');
+      return;
+    }
+    if (imprintType === 'text' && text.trim() === '') {
+      setError('Enter the text to print.');
+      return;
+    }
+
     onAdd({
       id: crypto.randomUUID(),
-      name: data.get('imprint-name').trim(),
+      // an existing text keeps its own name (its box is disabled)
+      name: existing ? existing.name ?? '' : data.get('imprint-name').trim(),
       type: imprintType,
       image: imprintType === 'picture' ? image : null,
       imageUrl: imprintType === 'picture' ? URL.createObjectURL(image) : null,
-      text: imprintType === 'text' ? data.get('imprint-text').trim() : null,
-      plateNumber: data.get('plate-number').trim(),
+      text: imprintType === 'text' ? text.trim() : null,
+      plateNumbers: plates,
       description: data.get('imprint-description').trim(),
     });
 
     form.reset();                    // clear the form for the next imprint
     setImprintType('picture');
+    setText('');
+    setExistingText(null);
+    setPlateNumbers(['']);
+    setError(null);
   }
 
   return (
@@ -33,7 +184,13 @@ function ImprintForm({ onAdd }) {
         <legend className="font-bold px-1">New Imprint</legend>
 
         <label htmlFor="imprint-name">Imprint Name:</label>
-        <input type="text" id="imprint-name" name="imprint-name" className="border rounded p-2" />
+        <input
+          type="text"
+          id="imprint-name"
+          name="imprint-name"
+          disabled={existing !== null}
+          className="border rounded p-2 disabled:bg-gray-100 disabled:text-gray-400"
+        />
 
         <div className="flex gap-6">
           <label className="flex items-center gap-2">
@@ -58,7 +215,7 @@ function ImprintForm({ onAdd }) {
           </label>
         </div>
 
-        {/* show an image picker for logos, a text box for texts */}
+        {/* show an image picker for logos, a search box for texts */}
         {imprintType === 'picture' ? (
           <>
             <label htmlFor="imprint-image">Logo image:</label>
@@ -72,27 +229,20 @@ function ImprintForm({ onAdd }) {
             />
           </>
         ) : (
-          <>
-            <label htmlFor="imprint-text">Text to print:</label>
-            <input
-              type="text"
-              id="imprint-text"
-              name="imprint-text"
-              placeholder="e.g. Edmonton"
-              required
-              className="border rounded p-2"
-            />
-          </>
+          <TextImprintSearch
+            text={text}
+            existing={existing}
+            onChange={(newText, logo) => {
+              setText(newText);
+              setExistingText(logo);
+            }}
+          />
         )}
 
-        <label htmlFor="plate-number">Plate Number:</label>
-        <input
-          type="text"
-          id="plate-number"
-          name="plate-number"
-          placeholder="e.g. ABC123"
-          required
-          className="border rounded p-2"
+        <PlateNumberInputs
+          plateNumbers={plateNumbers}
+          onChange={setPlateNumbers}
+          optional={existing !== null && existing.plateNumbers.length > 0}
         />
 
         <label htmlFor="imprint-description">Description (optional):</label>
@@ -104,6 +254,8 @@ function ImprintForm({ onAdd }) {
           className="border rounded p-2 resize-y"
         />
       </fieldset>
+
+      {error && <p className="text-red-600">{error}</p>}
 
       <button
         type="submit"
@@ -133,7 +285,7 @@ function ImprintContainer({ imprint, onDelete }) {
       <div className="flex-1 flex flex-col gap-1">
         <p className="font-bold">{imprint.name || '(no name)'}</p>
         <p className="text-sm text-gray-600">
-          {imprint.type === 'picture' ? 'Logo' : 'Text'} · Plate {imprint.plateNumber}
+          {imprint.type === 'picture' ? 'Logo' : 'Text'} · {platesLabel(imprint.plateNumbers)}
         </p>
         {imprint.description && <p className="text-sm">{imprint.description}</p>}
       </div>

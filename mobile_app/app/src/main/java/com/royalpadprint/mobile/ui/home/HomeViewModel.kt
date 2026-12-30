@@ -7,7 +7,6 @@ import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.launch
 
 class HomeViewModel : ViewModel() {
-
     fun logOut() {
         viewModelScope.launch {
             try {

@@ -48,7 +48,7 @@ This is the most important screen.
 - A **+** button for a new customer (screen 5).
 
 ### 3. Customer page
-- The customer name, with **Edit name** in the menu.
+- The customer name. In edit mode it can be changed, with its own **Save** button. A name another customer already has is refused.
 - A list of the customer's logos. Each one shows:
   - a thumbnail (picture logos) or the text itself in large type (text logos)
   - the logo name, if it has one
@@ -86,14 +86,16 @@ Staff first choose **Picture** or **Text**.
 - **Save** or **Save and add another**.
 
 ### 7. Link an existing logo
+- **Text logos only.** Picture logos are not shared. The search in screen 6 already does this for texts.
 - Search existing logos by their text, or by the name of a customer who already uses them.
 - Tapping one links it to this customer. Its plates come with it.
 
 ### 8. Edit a logo
 - Change name, notes and plate numbers (add or remove plates).
-- Picture logos: **Replace image**, using the same camera or photo picker and crop steps as screen 6. The old file is deleted from storage once the new one is saved.
+- Picture logos: **Replace image**, using the same camera or photo picker and crop steps as screen 6. The new picture is saved as a new logo and this customer is switched to it. The old logo and its file are kept as a backup.
 - **Remove from this customer:** removes only the link. A shared logo stays for the other customers who use it.
-- If the logo is shared, the screen says so before saving, e.g. "This logo is used by 3 customers. Changes will show for all of them."
+- If a change to a shared text (its name, spelling or plates) affects other customers, the app lists them and asks before saving.
+- Leaving with unsaved edits asks **Discard changes?** first.
 
 ### 9. Search by plate (future work, cheap to add)
 - Type a plate number and see every logo on that plate, and the customers who use those logos.
@@ -115,6 +117,7 @@ Then it uploads the file under a random unique name, exactly as the web interfac
 The web interface saves a logo in several steps: upload the image, create the logo row, find or create each plate, then create the customer and plate links. The app must follow **the same rules**:
 
 - A text that already exists is linked, not duplicated.
+- A picture always gets its own entry, even if the same picture was used before.
 - An existing plate number is reused; a new one is created.
 - Links that already exist are skipped, not duplicated.
 - If saving the logo row fails after the image was uploaded, the uploaded file is deleted again.

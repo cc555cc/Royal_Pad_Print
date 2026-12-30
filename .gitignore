@@ -1,0 +1,42 @@
+# Applies to the whole project. mobile_app/ and web_interface/ also have their own .gitignore.
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.local
+local.properties
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# Android build files
+.gradle/
+.kotlin/
+build/
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+*.hprof
+
+# Web build files
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# Editor settings
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

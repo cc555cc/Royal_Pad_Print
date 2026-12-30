@@ -29,6 +29,10 @@ class SearchViewModel : ViewModel() {
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    // What the last finished search was for, so "no customers found" never shows before the search is done
+    var searchedText by mutableStateOf("")
+        private set
+
     private var searchJob: Job? = null
 
     fun onQueryChange(value: String) {
@@ -40,8 +44,20 @@ class SearchViewModel : ViewModel() {
         }
     }
 
+    /** Searches again without waiting: after an error, or on coming back, as a customer may have been renamed. */
+    fun refresh() {
+        if (query.isBlank()) return
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch { search(query.trim()) }
+    }
+
     private suspend fun search(text: String) {
-        if (text.isEmpty()) { results = emptyList(); return }
+        if (text.isEmpty()) {
+            results = emptyList()
+            errorMessage = null
+            searchedText = ""
+            return
+        }
         isLoading = true
         errorMessage = null
         try {
@@ -52,9 +68,11 @@ class SearchViewModel : ViewModel() {
                     limit(50)
                 }
                 .decodeList<Customer>()
+            searchedText = text
         } catch (e: CancellationException) {
             throw e // a newer search replaced this one: not an error
         } catch (e: Exception) {
+            results = emptyList() // they were for an earlier search
             errorMessage = e.toUserMessage()
         } finally {
             isLoading = false

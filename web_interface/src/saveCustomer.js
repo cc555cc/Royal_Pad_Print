@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient.js'
 
-function exactText(value) {
+// Makes % and _ count as normal letters in an ilike search
+export function exactText(value) {
   return value.replace(/[\\%_]/g, (c) => '\\' + c)
 }
 
@@ -28,13 +29,13 @@ async function findOrCreateTextLogo(imprint) {
       type: 'text',
       text: imprint.text,
       name: imprint.name || null,
-      description: imprint.description || null,
     })
     .select('id').single()
   if (error) throw error
   return created.id
 }
 
+// Pictures are never shared: each one gets its own entry, even if the same file was used before.
 async function createPictureLogo(imprint) {
     const extension = imprint.image.name.split('.').pop().toLowerCase()
     const path = `${crypto.randomUUID()}.${extension}`
@@ -50,7 +51,6 @@ async function createPictureLogo(imprint) {
             type: 'picture',
             image_path: path,
             name: imprint.name || null,
-            description: imprint.description || null,
         })
         .select('id').single()
     if (error) {
@@ -89,18 +89,21 @@ export async function saveCustomer(customerName, imprints){
             const logoId = imprint.type === 'picture' 
                 ? await createPictureLogo(imprint)
                 : await findOrCreateTextLogo(imprint)
-            const plateId = await findOrCreatePlate(imprint.plateNumber)
 
-            //ignore duplicate
+            // The description belongs to this customer's link, so each customer has their own.
+            // If the link already exists, a new description replaces the old one; an empty one leaves it.
             const { error: customerLinkError } = await supabase.from('customer_logos')
-            .upsert({ customer_id: customer.id, logo_id: logoId },
-                { onConflict: 'customer_id,logo_id' , ignoreDuplicates: true})
+            .upsert({ customer_id: customer.id, logo_id: logoId, description: imprint.description || null },
+                { onConflict: 'customer_id,logo_id' , ignoreDuplicates: !imprint.description})
             if (customerLinkError) throw customerLinkError
 
-            const { error: plateLinkError } = await supabase.from('logos_plate')
-            .upsert({ logo_id: logoId, plate_id: plateId },
-                { onConflict: 'logo_id,plate_id' , ignoreDuplicates: true})
-            if (plateLinkError) throw plateLinkError
+            for (const plateNumber of imprint.plateNumbers) {
+                const plateId = await findOrCreatePlate(plateNumber)
+                const { error: plateLinkError } = await supabase.from('logos_plate')
+                .upsert({ logo_id: logoId, plate_id: plateId },
+                    { onConflict: 'logo_id,plate_id' , ignoreDuplicates: true})
+                if (plateLinkError) throw plateLinkError
+            }
         } catch (err) {
             throw new Error(
                 `Customer "${name}" was saved, but saving "${label}" failed: ${err.message}. ` +

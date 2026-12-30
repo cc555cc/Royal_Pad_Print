@@ -70,7 +70,8 @@ Each logo is **either** a picture **or** a text, never both.
 
 **Customers ↔ logos**
 - A customer can use many logos.
-- **Any logo can be shared by any number of customers.** In practice, text logos are often shared (every customer who needs `Edmonton` uses the same text logo), while picture logos usually belong to one customer.
+- **Text logos can be shared by any number of customers.** Every customer who needs `Edmonton` uses the same text logo.
+- **Picture logos are not shared.** Each one belongs to one customer, even if two customers end up using the same picture.
 
 **Logos ↔ plates**
 - A plate can carry several logos.

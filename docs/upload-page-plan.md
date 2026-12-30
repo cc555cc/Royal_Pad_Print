@@ -1,6 +1,6 @@
 # Upload Page Plan (Web Interface)
 
-The web interface is used on a PC to enter the existing logos for the first time. A **logo** is either a **picture** or a **text** (e.g. `Edmonton`), and any logo can be shared by several customers. The picture files are on that PC. They are currently **unorganized and have random file names**, so nothing can be filled in automatically: staff enter each customer by hand.
+The web interface is used on a PC to enter the existing logos for the first time. A **logo** is either a **picture** or a **text** (e.g. `Edmonton`), and a text can be shared by several customers (pictures are not shared). The picture files are on that PC. They are currently **unorganized and have random file names**, so nothing can be filled in automatically: staff enter each customer by hand.
 
 ## How staff use it
 
@@ -50,7 +50,8 @@ Staff first choose **Picture** or **Text**.
 - **Save** or **Save and add another**. "Save and add another" keeps staff on this screen for the same customer, which speeds up entering many logos.
 
 ### 6. Link an existing logo
-- For a logo that's already in the system under another customer (most often a text, occasionally a picture).
+- For a **text** logo that's already in the system under another customer. Picture logos are not shared, so they can't be linked this way.
+- The search in **Add logo** (screen 5) already does this.
 - Search existing logos by text, or by the name of a customer who already uses it.
 - Selecting one links it to this customer. Its plates come with it, and nothing is duplicated.
 
