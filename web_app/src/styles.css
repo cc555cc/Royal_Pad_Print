@@ -120,6 +120,9 @@ p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
 .logo-picture > * { grid-area: 1 / 1; }
 .logo-picture img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
 .remove-picture { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #c62828; color: white; font-weight: 700; }
+.floating-buttons { position: fixed; z-index: 1; right: max(16px, calc(50vw - 284px)); bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.round-button { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: white; box-shadow: 0 3px 8px rgb(0 0 0 / 0.3); }
+.page:has(+ .floating-buttons) { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 
 /* ---- Add page ---- */
 .imprint-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }

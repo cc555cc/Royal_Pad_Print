@@ -6,11 +6,13 @@ import TextImprintSearch from '../components/TextImprintSearch.jsx'
 import { TextField, TopBar } from '../components/ui.jsx'
 import { cleanPlateNumbers, platesLabel, toUserMessage } from '../data/helpers.js'
 import { saveCustomer } from '../data/logos.js'
+import { useLocation } from 'react-router'
 
 const EMPTY_FORM = { name: '', type: 'picture', image: null, text: '', existingText: null, plateNumbers: [''], description: '' }
 
 export default function AddLogoPage() {
-  const [customerName, setCustomerName] = useState('')
+  const startName = useLocation().state?.customerName ?? '' // empty when opened from the home page
+  const [customerName, setCustomerName] = useState(startName)
   const [imprints, setImprints] = useState([]) // added, but not saved yet
   const [form, setForm] = useState(EMPTY_FORM)
   const [isPreparingImage, setIsPreparingImage] = useState(false)
@@ -29,7 +31,7 @@ export default function AddLogoPage() {
 
   const formStarted =
     form.image !== null || [form.name, form.text, form.description, ...form.plateNumbers].some((value) => value.trim())
-  const hasChanges = customerName.trim() !== '' || imprints.length > 0 || formStarted
+  const hasChanges = customerName.trim() !== startName || imprints.length > 0 || formStarted
 
   function addImprint() {
     if (!canAddImprint) return
@@ -65,7 +67,7 @@ export default function AddLogoPage() {
           ? `Added ${count} imprint(s) to existing customer "${name}".`
           : `Saved new customer "${name}" with ${count} imprint(s).`,
       })
-      setCustomerName('') // ready for the next customer
+      setCustomerName(startName) // ready for the next customer
     } catch (error) {
       setStatus({ text: `Saving "${name}" failed: ${toUserMessage(error)}`, isError: true })
     } finally {
