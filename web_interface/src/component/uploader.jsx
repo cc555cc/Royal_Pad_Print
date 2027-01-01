@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { saveCustomer } from '../saveCustomer.js'
 import { searchTextLogos } from '../searchTextLogos.js'
+import { toGrayscale } from '../toGrayScale.js'
 
 function platesLabel(plateNumbers) {
   if (plateNumbers.length === 0) return 'No plate yet'
@@ -140,11 +141,11 @@ function ImprintForm({ onAdd }) {
 
   const existing = imprintType === 'text' ? existingText : null;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();          // stop the browser reloading the page
     const form = event.target;
     const data = new FormData(form);
-    const image = data.get('imprint-image');
+    let image = data.get('imprint-image');
 
     // the typed plates, plus the ones an existing text is already on: no blanks, no repeats
     const allPlates = [...(existing?.plateNumbers ?? []), ...plateNumbers.map((n) => n.trim())];
@@ -156,6 +157,14 @@ function ImprintForm({ onAdd }) {
     if (imprintType === 'text' && text.trim() === '') {
       setError('Enter the text to print.');
       return;
+    }
+    if (imprintType === 'picture') {
+      try{
+        image = await toGrayscale(image);
+      }catch{
+        setError('Failed to convert the image to grayscale. Please try a different image.');
+        return;
+      }
     }
 
     onAdd({

@@ -1,16 +1,16 @@
-/* The same colours as the Android app's theme (Material 3), light and dark */
+/* The same colours as the Android app's theme (Material 3), always on a white background */
 :root {
-  color-scheme: light dark;
-  --surface: light-dark(#fef7ff, #141218);
-  --dialog: light-dark(#ece6f0, #2b2930);
-  --text: light-dark(#1d1b20, #e6e0e9);
-  --muted: light-dark(#49454f, #cac4d0);
-  --outline: light-dark(#79747e, #938f99);
-  --line: light-dark(#cac4d0, #49454f);
-  --primary: light-dark(#6750a4, #d0bcff);
-  --on-primary: light-dark(#ffffff, #381e72);
-  --error: light-dark(#b3261e, #f2b8b5);
-  --success: light-dark(#00702a, #6fdc8c);
+  color-scheme: only light;
+  --surface: #ffffff;
+  --dialog: #ece6f0;
+  --text: #1d1b20;
+  --muted: #49454f;
+  --outline: #79747e;
+  --line: #cac4d0;
+  --primary: #6750a4;
+  --on-primary: #ffffff;
+  --error: #b3261e;
+  --success: #00702a;
 }
 
 * { box-sizing: border-box; }
@@ -103,7 +103,7 @@ p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
 .home { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(100dvh - 64px); }
 .home .button { width: 80%; min-height: 64px; }
 /* White behind the logo, so its black letters can be read in dark mode */
-.home-logo { width: 100%; max-width: 380px; margin-bottom: 40px; padding: 10px; border-radius: 8px; background: light-dark(transparent, white); }
+.home-logo { width: 100%; max-width: 380px; margin-bottom: 40px; padding: 10px; border-radius: 8px; background: transparent; }
 
 /* ---- Search results ---- */
 .results { display: flex; flex-direction: column; gap: 12px; }
@@ -136,7 +136,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 .dialog-body ul { margin: 8px 0; padding-left: 20px; list-style: disc; }
 .dialog-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
-.snackbar { position: fixed; z-index: 3; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; width: min(568px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 4px; background: light-dark(#322f35, #e6e0e9); color: light-dark(#f5eff7, #322f35); transform: translateX(-50%); }
+.snackbar { position: fixed; z-index: 3; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; width: min(568px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 4px; background: #322f35; color: #f5eff7; transform: translateX(-50%); }
 
 .spinner { display: inline-block; width: 40px; height: 40px; border: 4px solid var(--primary); border-right-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
 .spinner.small { width: 20px; height: 20px; border-width: 2px; }
@@ -144,4 +144,4 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* See-through logos are often black: show them on white in dark mode */
-.logo-picture img, .chosen-picture, img.thumbnail { background: light-dark(transparent, white); }
+.logo-picture img, .chosen-picture, img.thumbnail { background: transparent; }

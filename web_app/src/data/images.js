@@ -12,6 +12,18 @@ function loadImage(url) {
   })
 }
 
+function makeGray(context, width, height){
+  const pixel = context.getImageData(0, 0, width, height);
+  const d = pixel.data // 4 numbers per pixels
+  for(let i = 0; i < d.length; i+=4){
+    const gray = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]
+    d[i] = gray
+    d[i+1] = gray
+    d[i+2] = gray
+  }
+  context.putImageData(pixel, 0, 0)
+}
+
 // Returns { blob, extension, previewUrl }. PNG stays PNG, so a see-through background is kept.
 export async function prepareImage(file) {
   const fileUrl = URL.createObjectURL(file)
@@ -29,6 +41,8 @@ export async function prepareImage(file) {
       context.fillRect(0, 0, canvas.width, canvas.height)
     }
     context.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+    makeGray(context, canvas.width, canvas.height)
 
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, isPng ? 'image/png' : 'image/jpeg', JPEG_QUALITY),
