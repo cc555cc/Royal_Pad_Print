@@ -8,11 +8,17 @@ import CustomerPage from './pages/CustomerPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
+import TextLogoPage from './pages/TextLogoPage.jsx'
 
 // key: another customer starts with a fresh page
 function CustomerRoute({ editMode }) {
   const { id } = useParams()
   return <CustomerPage key={id} customerId={Number(id)} editMode={editMode} />
+}
+
+function TextLogoRoute() {
+  const { id } = useParams()
+  return <TextLogoPage key={id} logoId={Number(id)} />
 }
 
 // Addresses look like .../#/search, so the site works on any web host without extra settings
@@ -22,6 +28,7 @@ const router = createHashRouter([
   { path: '/customer/:id', element: <CustomerRoute key="view" /> },
   { path: '/edit', element: <SearchPage key="edit" editMode /> },
   { path: '/edit/customer/:id', element: <CustomerRoute key="edit" editMode /> },
+  { path: '/edit/text/:id', element: <TextLogoRoute /> },
   { path: '/add', element: <AddLogoPage /> },
   { path: '*', element: <Navigate to="/" replace /> },
 ])

@@ -61,14 +61,14 @@ p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
 
 /* ---- Buttons ---- */
 .button {
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 100%; min-height: 60px; padding: 8px 16px;
   border: 0; border-radius: 999px;
   color: white; font-size: 18px; font-weight: 700; text-align: center; text-decoration: none;
 }
 .small-button { width: auto; min-height: 44px; padding: 8px 20px; font-size: 15px; font-weight: 500; }
 .blue { background: #00a7ff; }
-.green { background: #00ca1d; }
+.purple { background: var(--primary); }
 .save { background: #2e7d32; }
 .remove { background: #c62828; }
 .primary { min-height: 52px; background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 500; }

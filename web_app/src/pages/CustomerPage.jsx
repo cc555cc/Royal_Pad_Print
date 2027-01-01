@@ -215,7 +215,7 @@ export default function CustomerPage({ customerId, editMode = false }) {
       {/* edit button navigate to edit page & add button navigate to add page*/}
       {!editMode && customerName && (
         <nav className="floating-buttons">
-          <Link to="/add" state={{ customerName }} className="round-button green" aria-label="Add logo">
+          <Link to="/add" state={{ customerName }} className="round-button purple" aria-label="Add logo">
             <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
               <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
             </svg>

@@ -129,7 +129,7 @@ export default function AddLogoPage() {
             placeholder="e.g. ink colour, size, anything to remember"
             onChange={(event) => change({ description: event.target.value })}
           />
-          <button type="button" className="button green" disabled={!canAddImprint} onClick={addImprint}>Add imprint</button>
+          <button type="button" className="button purple" disabled={!canAddImprint} onClick={addImprint}>Add imprint</button>
         </section>
 
         <hr />

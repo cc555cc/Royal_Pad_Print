@@ -68,6 +68,26 @@ export async function searchTextLogos(query) {
     .sort((a, b) => rank(a) - rank(b))
 }
 
+// One text logo, with the names of all the customers who use it
+export async function getTextLogo(id) {
+  const logo = await run(
+    supabase
+      .from('print_content')
+      .select('id, text, name, logos_plate(plates(plate_number)), customer_logos(customers(name))')
+      .eq('type', 'text')
+      .eq('id', id)
+      .maybeSingle(),
+  )
+  if (!logo) throw new Error('This text imprint no longer exists.')
+  return {
+    id: logo.id,
+    text: logo.text,
+    name: logo.name,
+    plateNumbers: plateNumbersOf(logo),
+    customers: logo.customer_logos.map((link) => link.customers.name).sort((a, b) => a.localeCompare(b)),
+  }
+}
+
 // The names of the customers, apart from this one, who use a logo
 export async function otherCustomersUsing(logoId, customerId) {
   const rows = await run(
@@ -178,6 +198,21 @@ export async function updateLogo(customerId, logo, edit) {
   const values = { name: edit.name || null }
   if (logo.type === 'text') values.text = edit.text
   await run(supabase.from('print_content').update(values).eq('id', logo.id))
+}
+
+// Changes a text logo for every customer who uses it. Fails if another logo already has that text.
+export async function updateTextLogo(logo, { text, name, plateNumbers }) {
+  const sameTextLogos = await run(
+    supabase.from('print_content').select('id').eq('type', 'text').ilike('text', escapeLike(text)).neq('id', logo.id),
+  )
+  if (sameTextLogos.length > 0) throw new Error(`The text "${text}" already exists. Search for it and edit that one instead.`)
+
+  const changed = await run(
+    supabase.from('print_content').update({ text, name: name || null }).eq('id', logo.id).select('id'),
+  )
+  // Supabase reports no error when nothing matched or a security rule blocked the change
+  if (changed.length === 0) throw new Error("The text couldn't be saved. Reopen the page and try again.")
+  await updateLogoPlates(logo.id, logo.plateNumbers, plateNumbers)
 }
 
 // Moves a customer to another logo: a different text (reused if it exists) or a new picture.
