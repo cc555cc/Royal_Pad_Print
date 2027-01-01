@@ -2,10 +2,20 @@ import { supabase } from '../supabaseClient.js'
 import { escapeLike, run } from './helpers.js'
 
 // Customers whose name contains the typed text, ignoring upper/lower case
-export function searchCustomers(text) {
+// Up to 50 customers whose name matches the pattern, ignoring upper/lower case
+function findCustomersByName(pattern) {
   return run(
-    supabase.from('customers').select('id, name').ilike('name', `%${escapeLike(text)}%`).order('name').limit(50),
+    supabase.from('customers').select('id, name').ilike('name', pattern).order('name').limit(50),
   )
+}
+
+// Customers whose name starts with the typed text.
+// If there are none, customers whose name contains it anywhere.
+export async function searchCustomers(text) {
+  const typed = escapeLike(text)
+  const startsWith = await findCustomersByName(`${typed}%`)
+  if (startsWith.length > 0) return startsWith
+  return findCustomersByName(`%${typed}%`)
 }
 
 export async function getCustomer(id) {
