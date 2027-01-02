@@ -71,12 +71,11 @@ export default function SearchPage({ editMode = false }) {
           }
         />
         {editMode && (
-          <div className="row" role="group" aria-label="What to search">
+          <div className="segments" role="group" aria-label="What to search">
             {[['customer', 'Customer'], ['text', 'Text logo']].map(([type, label]) => (
               <button
                 key={type}
                 type="button"
-                className={`grow ${searchType === type ? 'button small-button purple' : 'outlined-button'}`}
                 aria-pressed={searchType === type}
                 onClick={() => changeSearchType(type)}
               >

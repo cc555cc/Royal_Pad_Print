@@ -25,14 +25,19 @@ function makeGray(context, width, height){
 }
 
 // Returns { blob, extension, previewUrl }. PNG stays PNG, so a see-through background is kept.
-export async function prepareImage(file) {
+export async function prepareImage(file, crop = { x: 0, y: 0, width: 100, height: 100 }) {
   const fileUrl = URL.createObjectURL(file)
   try {
     const img = await loadImage(fileUrl)
-    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    const left = (crop.x / 100) * img.naturalWidth
+    const top = (crop.y / 100) * img.naturalHeight
+    const width = (crop.width / 100) * img.naturalWidth
+    const height = (crop.height / 100) * img.naturalHeight
+
+const scale = Math.min(1, MAX_SIDE / Math.max(width, height))
+const canvas = document.createElement('canvas')
+canvas.width = Math.max(1, Math.round(width * scale))
+canvas.height = Math.max(1, Math.round(height * scale))
 
     const isPng = file.type === 'image/png'
     const context = canvas.getContext('2d')
@@ -40,7 +45,7 @@ export async function prepareImage(file) {
       context.fillStyle = 'white' // JPEG can't be see-through
       context.fillRect(0, 0, canvas.width, canvas.height)
     }
-    context.drawImage(img, 0, 0, canvas.width, canvas.height)
+    context.drawImage(img, left, top, width, height, 0, 0, canvas.width, canvas.height)
 
     makeGray(context, canvas.width, canvas.height)
 

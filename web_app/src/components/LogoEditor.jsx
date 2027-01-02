@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
 import { cleanPlateNumbers, sameSet, sameText } from '../data/helpers.js'
-import { LogoPicture } from './LogoView.jsx'
 import PhotoButtons from './PhotoButtons.jsx'
+import PhotoField from './PhotoField.jsx'
 import PlateNumberFields from './PlateNumberFields.jsx'
 import TextImprintSearch from './TextImprintSearch.jsx'
 import { ConfirmDialog, TextField } from './ui.jsx'
 
 // One logo in edit mode. Nothing is saved until Save is tapped.
-export default function LogoEditor({ logo, imageUrl, isLoadingImage, isSaving, canSave, onSave, onRemove, onUnsavedChange }) {
+export default function LogoEditor({ logo, imageUrl, sampleUrl, isLoadingImage, isSaving, canSave, onSave, onRemove, onUnsavedChange }) {
   const [name, setName] = useState(logo.name ?? '')
   const [text, setText] = useState(logo.text ?? '')
   const [plates, setPlates] = useState(logo.plateNumbers)
   const [description, setDescription] = useState(logo.description ?? '')
 
   const [newImage, setNewImage] = useState(null)
+  const [newSample, setNewSample] = useState(null)
   const [pictureRemoved, setPictureRemoved] = useState(false) // true after the ✕ is confirmed
   const [askRemovePicture, setAskRemovePicture] = useState(false)
 
@@ -24,13 +25,15 @@ export default function LogoEditor({ logo, imageUrl, isLoadingImage, isSaving, c
   const isText = logo.type === 'text'
   const textChanged = isText && !sameText(text.trim(), logo.text)
   const needsPicture = pictureRemoved && !newImage
+  const isNewLogo = textChanged || pictureRemoved // a new logo starts without a sample
 
   const hasChanges =
     name.trim() !== (logo.name ?? '').trim() ||
     (isText && text.trim() !== logo.text.trim()) ||
     !sameSet(cleanPlateNumbers(plates), logo.plateNumbers) ||
     description.trim() !== (logo.description ?? '').trim() ||
-    pictureRemoved
+    pictureRemoved ||
+    newSample !== null
 
   useEffect(() => onUnsavedChange(logo.id, hasChanges), [logo, hasChanges, onUnsavedChange])
 
@@ -42,19 +45,14 @@ export default function LogoEditor({ logo, imageUrl, isLoadingImage, isSaving, c
       name: name.trim(),
       text: isText ? text.trim() : null,
       image: newImage,
+      sample: newSample,
       plateNumbers: cleanPlateNumbers(textChanged ? [...(existingText?.plateNumbers ?? []), ...newTextPlates] : plates),
       description: description.trim(),
     })
   }
 
   return (
-    <form className="stack" onSubmit={save}>
-      <TextField
-        label="Logo name" value={name}
-        disabled={existingText !== null} // an existing text keeps its own name
-        onChange={(event) => setName(event.target.value)}
-      />
-
+    <form className="form-card" onSubmit={save}>
       {isText && (
         <TextImprintSearch
           text={text} existing={existingText} label="Imprint text" currentText={logo.text} rows={3}
@@ -64,35 +62,52 @@ export default function LogoEditor({ logo, imageUrl, isLoadingImage, isSaving, c
           }}
         />
       )}
-      {!isText && needsPicture && <PhotoButtons onImage={setNewImage} />}
-      {!isText && !needsPicture && (
-        <LogoPicture url={newImage?.previewUrl ?? imageUrl} alt={logo.name || 'Logo'} isLoadingUrl={isLoadingImage}>
-          <button
-            type="button" className="remove-picture" aria-label="Remove picture" disabled={isSaving}
-            onClick={() => setAskRemovePicture(true)}
-          >
-            ✕
-          </button>
-        </LogoPicture>
+      {!isText && (
+        <PhotoField
+          label="Logo picture" hasPicture={!needsPicture} emptyText="No picture"
+          url={newImage?.previewUrl ?? imageUrl} alt={logo.name || 'Logo'} isLoadingUrl={isLoadingImage}
+        >
+          {needsPicture ? (
+            <PhotoButtons onImage={setNewImage} />
+          ) : (
+            <button
+              type="button" className="text-button danger align-start flush-left" disabled={isSaving}
+              onClick={() => setAskRemovePicture(true)}
+            >
+              Remove picture
+            </button>
+          )}
+        </PhotoField>
       )}
+
+      <TextField
+        label="Logo name" value={name}
+        disabled={existingText !== null} // an existing text keeps its own name
+        onChange={(event) => setName(event.target.value)}
+      />
 
       {textChanged ? (
         // The old text's plates don't belong to the new text, so start with an empty box
         <PlateNumberFields
           plateNumbers={newTextPlates} onChange={setNewTextPlates}
-          label={existingText?.plateNumbers.length ? 'Extra plate (optional)' : 'Plate number'}
+          label={existingText?.plateNumbers.length ? 'Extra plates (optional)' : 'Plate numbers'}
         />
       ) : (
         <PlateNumberFields plateNumbers={plates} onChange={setPlates} />
       )}
       <TextField label="Description" rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
 
-      <div className="row">
-        <button type="submit" className="button small-button save grow" disabled={!canSave || needsPicture}>
+      <PhotoField
+        label="Sample photo (optional)" hasPicture={newSample !== null || (Boolean(logo.samplePath) && !isNewLogo)}
+        emptyText="No sample yet" url={newSample?.previewUrl ?? sampleUrl} alt="Sample" isLoadingUrl={isLoadingImage}
+      >
+        <PhotoButtons onImage={setNewSample} />
+      </PhotoField>
+
+      <div className="form-actions">
+        <button type="button" className="text-button danger" disabled={!canSave} onClick={onRemove}>Remove logo</button>
+        <button type="submit" className="button small-button save" disabled={!canSave || needsPicture}>
           {isSaving ? 'Saving…' : 'Save'}
-        </button>
-        <button type="button" className="button small-button remove grow" disabled={!canSave} onClick={onRemove}>
-          Remove
         </button>
       </div>
 

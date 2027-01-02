@@ -80,18 +80,45 @@ p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
 .text-button:disabled, .outlined-button:disabled { color: color-mix(in srgb, var(--text) 45%, transparent); }
 
 /* ---- Text boxes ---- */
-.field { position: relative; margin-top: 8px; display: flex; align-items: center; border: 1px solid var(--outline); border-radius: 4px; }
-.field:focus-within { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-.field label { position: absolute; top: -10px; left: 12px; padding: 0 4px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 20px; }
-.field:focus-within label { color: var(--primary); }
-.field input, .field textarea { flex: 1; width: 100%; min-width: 0; padding: 15px 16px; border: 0; outline: 0; background: none; resize: vertical; }
-.field:has(:disabled) { opacity: 0.5; }
-.field-trailing { display: flex; align-items: center; padding-right: 8px; }
-.large-text textarea { font-size: 24px; line-height: 1.3; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-label { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 20px; }
+.field-box { display: flex; align-items: center; border: 1px solid var(--outline); border-radius: 12px; }
+.field-box:focus-within { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.field input, .field textarea { flex: 1; width: 100%; min-width: 0; padding: 12px 14px; border: 0; outline: 0; border-radius: 12px; background: none; resize: vertical; }
+.field:has(input:disabled, textarea:disabled) { opacity: 0.5; }
+.field-trailing { display: flex; align-items: center; padding-right: 4px; }
+.large-text textarea { font-size: 22px; line-height: 1.3; }
+.clear-button { width: 40px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--muted); }
+.screen-reader-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.radio-row { display: flex; gap: 32px; }
-.radio-row label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.radio-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+/* ---- Forms ---- */
+.form-card { display: flex; flex-direction: column; gap: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.form-card h2 { font-size: 18px; font-weight: 500; }
+.form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.form-actions .button { min-width: 120px; }
+.form-actions .danger { margin-right: auto; margin-left: -12px; }
+.name-form { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+.name-form .field { flex: 1; }
+.name-form .button { min-height: 50px; }
+.flush-left { margin-left: -12px; }
+
+.plate-fields { display: flex; flex-direction: column; gap: 6px; }
+.plate-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+
+.photo-field { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: center; }
+.photo-field .logo-tile { text-align: center; }
+.photo-actions { display: flex; flex-direction: column; gap: 8px; }
+.photo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-buttons button { flex: 1 1 130px; }
+
+/* A choice between two: the chosen side is filled */
+.segments { display: flex; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.segments > * { position: relative; flex: 1; display: grid; place-items: center; min-height: 44px; padding: 8px; border: 0; border-radius: 9px; background: none; font-weight: 500; cursor: pointer; }
+.segments input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.segments > :is([aria-pressed='true'], :has(:checked)) { background: var(--primary); color: var(--on-primary); }
+.segments > :has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.used-by { padding: 8px 16px; }
 
 .suggestions { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
 .suggestions li + li { border-top: 1px solid var(--line); }
@@ -113,13 +140,21 @@ p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
 }
 
 /* ---- Customer page ---- */
-.logos > li { padding: 12px 0 24px; border-bottom: 1px solid var(--line); }
-.logo-name { font-size: 28px; line-height: 1.3; }
-.imprint-text { font-size: 24px; font-weight: 700; text-align: center; white-space: pre-line; }
+.logos > li { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.logos > li:last-child { border-bottom: 0; }
+.logo-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start; }
+.logo-tile { display: grid; place-items: center; width: 100%; min-height: 120px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: none; }
+.tile-text { font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; white-space: pre-line; }
+.logo-details { display: flex; flex-direction: column; gap: 8px; }
+.logo-details h2 { font-size: 18px; font-weight: 500; line-height: 1.3; }
+.plate-numbers { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.plate-numbers li { min-width: 0; font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.sample-button { align-self: flex-start; margin-left: -12px; }
+.picture-dialog { width: min(600px, calc(100vw - 24px)); background: var(--surface); }
+.picture-dialog .logo-picture { width: min(100%, 65dvh); }
 .logo-picture { position: relative; display: grid; place-items: center; align-self: center; width: min(360px, 100%); aspect-ratio: 1; }
 .logo-picture > * { grid-area: 1 / 1; }
 .logo-picture img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
-.remove-picture { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #c62828; color: white; font-weight: 700; }
 .floating-buttons { position: fixed; z-index: 1; right: max(16px, calc(50vw - 284px)); bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .round-button { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: white; box-shadow: 0 3px 8px rgb(0 0 0 / 0.3); }
 .page:has(+ .floating-buttons) { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
@@ -129,7 +164,6 @@ p, strong, small, h1, h2, a { overflow-wrap: anywhere; }
 .imprint-row strong, .imprint-row small { display: block; }
 .thumbnail { flex: none; width: 80px; height: 80px; object-fit: contain; }
 .text-thumbnail { display: grid; place-items: center; overflow: hidden; padding: 4px; border: 1px solid var(--outline); font-size: 14px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
-.chosen-picture { align-self: center; width: 200px; height: 200px; object-fit: contain; }
 
 /* ---- Windows, message and spinner ---- */
 dialog { width: min(400px, calc(100vw - 48px)); padding: 0; border: 0; border-radius: 28px; background: var(--dialog); color: var(--text); }
@@ -147,4 +181,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* See-through logos are often black: show them on white in dark mode */
-.logo-picture img, .chosen-picture, img.thumbnail { background: transparent; }
+.logo-picture img, img.thumbnail { background: transparent; }
+
+/*image crop*/
+.crop-dialog { width: min(600px, calc(100vw - 24px)); }
+.crop-area { text-align: center; }
+.crop-area img { display: block; max-width: 100%; max-height: 55dvh; }

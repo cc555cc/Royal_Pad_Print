@@ -20,8 +20,9 @@ export default function HomePage() {
           </svg>
           Search
         </Link>
-        <Link to="/add" className="button purple">Add new imprints</Link>
-        <Link to="/edit" className="button purple">Edit</Link>
+        <Link to="/add" className="button purple">Add New Imprints</Link>
+        <Link to="/add/plate" className="button purple">Add New Plate</Link>
+        <Link to="/edit" className="button purple">Edit Customer/Text Imprint</Link>
       </main>
     </>
   )

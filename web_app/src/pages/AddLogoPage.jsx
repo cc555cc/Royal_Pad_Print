@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import LeaveGuard from '../components/LeaveGuard.jsx'
 import PhotoButtons from '../components/PhotoButtons.jsx'
+import PhotoField from '../components/PhotoField.jsx'
 import PlateNumberFields from '../components/PlateNumberFields.jsx'
 import TextImprintSearch from '../components/TextImprintSearch.jsx'
 import { TextField, TopBar } from '../components/ui.jsx'
@@ -8,7 +9,7 @@ import { cleanPlateNumbers, platesLabel, toUserMessage } from '../data/helpers.j
 import { saveCustomer } from '../data/logos.js'
 import { useLocation } from 'react-router'
 
-const EMPTY_FORM = { name: '', type: 'picture', image: null, text: '', existingText: null, plateNumbers: [''], description: '' }
+const EMPTY_FORM = { name: '', type: 'picture', image: null, text: '', existingText: null, plateNumbers: [''], description: '', sample: null }
 
 export default function AddLogoPage() {
   const startName = useLocation().state?.customerName ?? '' // empty when opened from the home page
@@ -16,6 +17,7 @@ export default function AddLogoPage() {
   const [imprints, setImprints] = useState([]) // added, but not saved yet
   const [form, setForm] = useState(EMPTY_FORM)
   const [isPreparingImage, setIsPreparingImage] = useState(false)
+  const [isPreparingSample, setIsPreparingSample] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [status, setStatus] = useState(null) // { text, isError }
 
@@ -26,11 +28,11 @@ export default function AddLogoPage() {
   // The typed plates, plus the ones an existing text is already on
   const plateNumbers = cleanPlateNumbers([...(existing?.plateNumbers ?? []), ...form.plateNumbers])
   const canAddImprint =
-    plateNumbers.length > 0 && !isPreparingImage && !isSaving && (isPicture ? form.image !== null : form.text.trim() !== '')
+    plateNumbers.length > 0 && !isPreparingImage && !isPreparingSample && !isSaving && (isPicture ? form.image !== null : form.text.trim() !== '')
   const canSave = customerName.trim() !== '' && imprints.length > 0 && !isSaving
 
   const formStarted =
-    form.image !== null || [form.name, form.text, form.description, ...form.plateNumbers].some((value) => value.trim())
+    form.image !== null || form.sample !== null || [form.name, form.text, form.description, ...form.plateNumbers].some((value) => value.trim())
   const hasChanges = customerName.trim() !== startName || imprints.length > 0 || formStarted
 
   function addImprint() {
@@ -46,6 +48,7 @@ export default function AddLogoPage() {
         text: isPicture ? null : form.text.trim(),
         plateNumbers,
         description: form.description.trim(),
+        sample: form.sample,
       },
     ])
     setForm(EMPTY_FORM)
@@ -84,22 +87,9 @@ export default function AddLogoPage() {
           onChange={(event) => setCustomerName(event.target.value)}
         />
 
-        <h2>Added imprints ({imprints.length})</h2>
-        {imprints.length === 0 && <p className="muted">No imprints yet. Use the form below to add logos or texts.</p>}
-        {imprints.map((imprint) => (
-          <ImprintRow key={imprint.key} imprint={imprint} disabled={isSaving} onDelete={() => deleteImprint(imprint.key)} />
-        ))}
-
-        <hr />
-
-        <section className="stack">
+        <section className="form-card">
           <h2>New imprint</h2>
-          <TextField
-            label="Imprint name (optional)" value={form.name}
-            disabled={existing !== null} // an existing text keeps its own name
-            onChange={(event) => change({ name: event.target.value })}
-          />
-          <div className="radio-row" role="radiogroup" aria-label="Kind of imprint">
+          <div className="segments" role="radiogroup" aria-label="Kind of imprint">
             {[['picture', 'Logo'], ['text', 'Text']].map(([type, label]) => (
               <label key={type}>
                 <input type="radio" name="imprint-type" checked={form.type === type} onChange={() => change({ type })} />
@@ -109,10 +99,12 @@ export default function AddLogoPage() {
           </div>
 
           {isPicture ? (
-            <>
+            <PhotoField
+              label="Logo picture" hasPicture={form.image !== null} emptyText="No picture yet"
+              url={form.image?.previewUrl} alt="Chosen logo"
+            >
               <PhotoButtons onImage={(image) => change({ image })} onBusyChange={setIsPreparingImage} />
-              {form.image && <img src={form.image.previewUrl} alt="Chosen logo" className="chosen-picture" />}
-            </>
+            </PhotoField>
           ) : (
             <TextImprintSearch
               text={form.text} existing={form.existingText}
@@ -120,19 +112,34 @@ export default function AddLogoPage() {
             />
           )}
 
+          <TextField
+            label="Imprint name (optional)" value={form.name}
+            disabled={existing !== null} // an existing text keeps its own name
+            onChange={(event) => change({ name: event.target.value })}
+          />
           <PlateNumberFields
             plateNumbers={form.plateNumbers} onChange={(numbers) => change({ plateNumbers: numbers })}
-            label={existing?.plateNumbers.length ? 'Extra plate (optional)' : 'Plate number'}
+            label={existing?.plateNumbers.length ? 'Extra plates (optional)' : 'Plate numbers'}
           />
           <TextField
             label="Description (optional)" rows={3} value={form.description}
             placeholder="e.g. ink colour, size, anything to remember"
             onChange={(event) => change({ description: event.target.value })}
           />
+          <PhotoField
+            label="Sample photo (optional)" hasPicture={form.sample !== null} emptyText="No sample yet"
+            url={form.sample?.previewUrl} alt="Sample"
+          >
+            <PhotoButtons onImage={(sample) => change({ sample })} onBusyChange={setIsPreparingSample} />
+          </PhotoField>
           <button type="button" className="button purple" disabled={!canAddImprint} onClick={addImprint}>Add imprint</button>
         </section>
 
-        <hr />
+        <h2>Added imprints ({imprints.length})</h2>
+        {imprints.length === 0 && <p className="muted">None yet. Fill in the form above and tap “Add imprint”.</p>}
+        {imprints.map((imprint) => (
+          <ImprintRow key={imprint.key} imprint={imprint} disabled={isSaving} onDelete={() => deleteImprint(imprint.key)} />
+        ))}
 
         <button type="button" className="button blue" disabled={!canSave} onClick={save}>
           {isSaving ? 'Saving…' : 'Save customer'}
@@ -158,6 +165,7 @@ function ImprintRow({ imprint, disabled, onDelete }) {
         <strong>{imprint.name || '(no name)'}</strong>
         <small className="muted">{isPicture ? 'Logo' : 'Text'} · {platesLabel(imprint.plateNumbers)}</small>
         {imprint.description && <small className="keep-lines">{imprint.description}</small>}
+        {imprint.sample && <small className="muted">Sample photo added</small>}
       </div>
       <button type="button" className="text-button danger" disabled={disabled} onClick={onDelete}>Delete</button>
     </article>

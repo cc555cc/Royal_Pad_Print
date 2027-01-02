@@ -7,7 +7,7 @@ import { getCustomer, renameCustomer } from '../data/customers.js'
 import { sameSet, sameText, toUserMessage } from '../data/helpers.js'
 import {
   customersAffectedByPlates, getCustomerLogo, getCustomerLogos, getImageUrls,
-  otherCustomersUsing, removeCustomerLogo, switchCustomerLogo, updateLogo,
+  otherCustomersUsing, removeCustomerLogo, switchCustomerLogo, updateLogo, getSampleUrls, saveSample
 } from '../data/logos.js'
 import { Link } from 'react-router'
 
@@ -19,6 +19,7 @@ export default function CustomerPage({ customerId, editMode = false }) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState(null) // the "Changes saved" message at the bottom
+  const [sampleUrls, setSampleUrls] = useState({})
 
   const [isSavingName, setIsSavingName] = useState(false)
   const [savingLogoId, setSavingLogoId] = useState(null) // the logo being saved or removed right now
@@ -39,8 +40,10 @@ export default function CustomerPage({ customerId, editMode = false }) {
         setCustomerName(customer.name)
         setNameInput(customer.name)
         setLogos(customerLogos)
-        const urls = await getImageUrls(customerLogos)
-        if (!cancelled) setImageUrls(urls)
+        const [urls, samples] = await Promise.all([getImageUrls(customerLogos), getSampleUrls(customerLogos)])
+        if (cancelled) return
+        setImageUrls(urls)
+        setSampleUrls(samples)
       } catch (err) {
         if (!cancelled) setError(toUserMessage(err))
       } finally {
@@ -134,14 +137,22 @@ export default function CustomerPage({ customerId, editMode = false }) {
       }
 
       // A new picture is a new logo too, so the old picture is kept as a backup
-      if (isNewText || edit.image) await switchLogo(logo, edit)
+      let savedId = logo.id
+      if (isNewText || edit.image) savedId = await switchLogo(logo, edit)
       else await updateInPlace(logo, edit)
+      if (edit.sample) await addSample(savedId, edit.sample)
       setMessage({ text: 'Changes saved' })
     } catch (err) {
       showError(toUserMessage(err))
     } finally {
       setSavingLogoId(null)
     }
+  }
+
+  async function addSample(logoId, sample) {
+    const samplePath = await saveSample(customerId, logoId, sample)
+    setSampleUrls((urls) => ({ ...urls, [logoId]: sample.previewUrl }))
+    setLogos((current) => current.map((item) => (item.id === logoId ? { ...item, samplePath } : item)))
   }
 
   async function updateInPlace(logo, edit) {
@@ -165,7 +176,7 @@ export default function CustomerPage({ customerId, editMode = false }) {
     } catch {
       newLogo = {
         ...logo, id: newId, name: edit.name || null, text: edit.text,
-        plateNumbers: edit.plateNumbers, description: edit.description || null,
+        plateNumbers: edit.plateNumbers, description: edit.description || null, samplePath: null
       }
     }
     if (edit.image) setImageUrls((urls) => ({ ...urls, [newId]: edit.image.previewUrl }))
@@ -173,6 +184,7 @@ export default function CustomerPage({ customerId, editMode = false }) {
     setLogos((current) =>
       current.filter((item) => item.id !== newId || item.id === logo.id).map((item) => (item.id === logo.id ? newLogo : item)),
     )
+    return newId
   }
 
   return (
@@ -183,7 +195,7 @@ export default function CustomerPage({ customerId, editMode = false }) {
         {isLoading && logos.length === 0 && <div className="center tall"><Spinner /></div>}
 
         {editMode && customerName && (
-          <form className="row" onSubmit={saveName}>
+          <form className="name-form" onSubmit={saveName}>
             <TextField
               className="grow" label="Customer name" value={nameInput}
               onChange={(event) => setNameInput(event.target.value)}
@@ -195,17 +207,20 @@ export default function CustomerPage({ customerId, editMode = false }) {
         )}
         {!isLoading && !error && logos.length === 0 && <p className="muted">This customer has no logos yet.</p>}
 
-        <ul className="logos">
+        <ul className={editMode ? 'stack wide-gap' : 'logos'}>
           {logos.map((logo) => (
             <li key={logo.id}>
               {editMode ? (
                 <LogoEditor
                   logo={logo} imageUrl={imageUrls[logo.id]} isLoadingImage={isLoading}
                   isSaving={savingLogoId === logo.id} canSave={savingLogoId === null}
-                  onSave={saveLogo} onRemove={() => setLogoToRemove(logo)} onUnsavedChange={handleUnsavedChange}
+                  onSave={saveLogo} onRemove={() => setLogoToRemove(logo)} onUnsavedChange={handleUnsavedChange} key={logo.samplePath} 
+                  sampleUrl={sampleUrls[logo.id]}
                 />
               ) : (
-                <LogoView logo={logo} imageUrl={imageUrls[logo.id]} isLoadingImage={isLoading} />
+                <LogoView
+                  logo={logo} imageUrl={imageUrls[logo.id]} sampleUrl={sampleUrls[logo.id]} isLoadingImage={isLoading}
+                />
               )}
             </li>
           ))}

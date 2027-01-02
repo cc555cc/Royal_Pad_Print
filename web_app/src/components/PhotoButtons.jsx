@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { prepareImage } from '../data/images.js'
 import { Spinner } from './ui.jsx'
+import CropDialog from './CropDialog.jsx'
 
 // Take photo / Choose photo. Calls onImage with the picture, already shrunk and ready to upload.
 export default function PhotoButtons({ onImage, onBusyChange }) {
@@ -8,17 +9,31 @@ export default function PhotoButtons({ onImage, onBusyChange }) {
   const picker = useRef(null)
   const [isPreparing, setIsPreparing] = useState(false)
   const [error, setError] = useState('')
+  const [photo, setPhoto] = useState(null) // { file, url } while the crop window is open
 
-  async function handleFile(event) {
+  function handleFile(event){
     const file = event.target.files[0]
-    event.target.value = '' // so the same picture can be chosen again
-    if (!file) return
+    event.target.value = ''
+    if(!file){
+      return
+    }
     setError('')
+    setPhoto({file, url:URL.createObjectURL(file)})
+  }
+
+  function closeCrop(){
+    URL.revokeObjectURL(photo.url)
+    setPhoto(null)
+  }
+
+  async function handleCrop(crop){
+    const { file } = photo
+    closeCrop()
     setIsPreparing(true)
     onBusyChange?.(true)
-    try {
-      onImage(await prepareImage(file))
-    } catch (err) {
+    try{
+      onImage(await prepareImage(file, crop))
+    } catch(err){
       setError(err.message)
     } finally {
       setIsPreparing(false)
@@ -28,7 +43,7 @@ export default function PhotoButtons({ onImage, onBusyChange }) {
 
   return (
     <div className="stack">
-      <div className="row">
+      <div className="photo-buttons">
         <button type="button" className="outlined-button grow" disabled={isPreparing} onClick={() => camera.current.click()}>
           Take photo
         </button>
@@ -41,6 +56,17 @@ export default function PhotoButtons({ onImage, onBusyChange }) {
       <input ref={picker} type="file" accept="image/*" hidden onChange={handleFile} data-testid="picker" />
       {isPreparing && <div className="center"><Spinner /></div>}
       {error && <p className="error">{error}</p>}
+      {photo && (
+        <CropDialog
+          photoUrl={photo.url}
+          onDone={handleCrop}
+          onCancel={closeCrop}
+          onError={() => {
+            closeCrop()
+            setError("Couldn't open that picture. Try another one.")
+          }}
+        />
+      )}
     </div>
   )
 }

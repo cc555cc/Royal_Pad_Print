@@ -7,11 +7,11 @@ import { escapeLike, run, sameText, toUserMessage } from './helpers.js'
 // - The description belongs to one customer's link, not to the logo.
 // - Removing or replacing a logo only removes this customer's link. The logo and its file stay as a backup.
 
-const LOGO_COLUMNS = 'description, print_content(id, type, name, text, image_path, logos_plate(plates(plate_number)))'
+const LOGO_COLUMNS = 'description, sample_image_path, print_content(id, type, name, text, image_path, logos_plate(plates(plate_number)))'
 
 const plateNumbersOf = (logo) => logo.logos_plate.map((link) => link.plates.plate_number)
 
-const toLogo = ({ description, print_content: logo }) => ({
+const toLogo = ({ description, sample_image_path,print_content: logo }) => ({
   id: logo.id,
   type: logo.type, // 'picture' or 'text'
   name: logo.name,
@@ -19,6 +19,7 @@ const toLogo = ({ description, print_content: logo }) => ({
   imagePath: logo.image_path,
   plateNumbers: plateNumbersOf(logo),
   description,
+  samplePath: sample_image_path,
 })
 
 // ---- Reading ----
@@ -46,6 +47,16 @@ export async function getImageUrls(logos) {
     supabase.storage.from('logos').createSignedUrls(pictures.map((logo) => logo.imagePath), 60 * 60),
   )
   return Object.fromEntries(pictures.map((logo, index) => [logo.id, links[index]?.signedUrl ?? null]))
+}
+
+// The same for the sample photos. Returns { logoId: url }.
+export async function getSampleUrls(logos) {
+  const withSample = logos.filter((logo) => logo.samplePath)
+  if (withSample.length === 0) return {}
+  const links = await run(
+    supabase.storage.from('logos').createSignedUrls(withSample.map((logo) => logo.samplePath), 60 * 60),
+  )
+  return Object.fromEntries(withSample.map((logo, index) => [logo.id, links[index]?.signedUrl ?? null]))
 }
 
 // Text logos that contain the typed text. The closest matches come first.
@@ -233,9 +244,11 @@ export async function saveCustomer(customerName, imprints, onImprintSaved) {
   const customer = await findOrCreateCustomer(customerName)
   for (const [index, imprint] of imprints.entries()) {
     try {
-      const logoId = await createLogo(imprint)
-      await linkCustomerLogo(customer.id, logoId, imprint.description)
-      await updateLogoPlates(logoId, [], imprint.plateNumbers)
+      // Remembered, so trying again after a failure below doesn't create the same logo twice
+      imprint.logoId ??= await createLogo(imprint)
+      await linkCustomerLogo(customer.id, imprint.logoId, imprint.description)
+      await updateLogoPlates(imprint.logoId, [], imprint.plateNumbers)
+      if (imprint.sample) await saveSample(customer.id, imprint.logoId, imprint.sample)
     } catch (error) {
       const label = imprint.name || imprint.text || `imprint ${index + 1}`
       throw new Error(
@@ -247,4 +260,39 @@ export async function saveCustomer(customerName, imprints, onImprintSaved) {
     onImprintSaved(imprint)
   }
   return customer.existed
+}
+
+// Uploads a sample photo and puts it on this customer's link to the logo. Returns the file's path.
+// An earlier sample's file is kept as a backup.
+export async function saveSample(customerId, logoId, image) {
+  const bucket = supabase.storage.from('logos')
+  const path = `${crypto.randomUUID()}.${image.extension}`
+  await run(bucket.upload(path, image.blob, { contentType: image.blob.type }))
+  try {
+    const changed = await run(
+      supabase
+        .from('customer_logos')
+        .update({ sample_image_path: path })
+        .eq('customer_id', customerId)
+        .eq('logo_id', logoId)
+        .select('logo_id'),
+    )
+    if (changed.length === 0) throw new Error("The sample photo couldn't be saved. Reopen the page and try again.")
+    return path
+  } catch (error) {
+    await bucket.remove([path]).catch(() => {}) // don't leave a file behind with nothing pointing to it
+    throw error
+  }
+}
+
+export async function saveTextPlates({text, name, plateNumbers}){
+  const logoId = await findOrCreateTextLogo({text, name})
+  await updateLogoPlates(logoId,[], plateNumbers)
+}
+
+
+// Which of these plate numbers are already registered
+export async function findExistingPlates(plateNumbers) {
+  const rows = await run(supabase.from('plates').select('plate_number').in('plate_number', plateNumbers))
+  return rows.map((row) => row.plate_number)
 }

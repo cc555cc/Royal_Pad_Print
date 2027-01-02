@@ -25,15 +25,18 @@ export function Spinner({ small = false }) {
   return <span className={small ? 'spinner small' : 'spinner'} role="progressbar" aria-label="Loading" />
 }
 
-// A text box with its label on the border. rows makes it a taller box for longer text.
-export function TextField({ label, rows, trailing, className = '', ...inputProps }) {
+// A text box with its label above it. rows makes it a taller box for longer text.
+// hideLabel keeps the label for screen readers only.
+export function TextField({ label, hideLabel = false, rows, trailing, className = '', ...inputProps }) {
   const id = useId()
   const Input = rows ? 'textarea' : 'input'
   return (
     <div className={`field ${className}`}>
-      <Input id={id} rows={rows} autoComplete="off" {...inputProps} />
-      <label htmlFor={id}>{label}</label>
-      {trailing && <div className="field-trailing">{trailing}</div>}
+      <label htmlFor={id} className={hideLabel ? 'screen-reader-only' : 'field-label'}>{label}</label>
+      <div className="field-box">
+        <Input id={id} rows={rows} autoComplete="off" {...inputProps} />
+        {trailing && <div className="field-trailing">{trailing}</div>}
+      </div>
     </div>
   )
 }

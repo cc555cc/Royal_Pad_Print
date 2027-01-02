@@ -75,7 +75,7 @@ export default function TextLogoPage({ logoId }) {
       <main className="page stack">
         {!logo && !error && <div className="center tall"><Spinner /></div>}
         {logo && (
-          <form className="stack" onSubmit={handleSubmit}>
+          <form className="form-card" onSubmit={handleSubmit}>
             <TextField
               className="large-text" label="Imprint text" rows={3} value={text} disabled={isSaving}
               onChange={(event) => setText(event.target.value)}
@@ -85,17 +85,19 @@ export default function TextLogoPage({ logoId }) {
               onChange={(event) => setName(event.target.value)}
             />
             <PlateNumberFields plateNumbers={plates} onChange={setPlates} />
-            <button type="submit" className="button small-button save" disabled={!hasChanges || isSaving}>
-              {isSaving ? 'Saving…' : 'Save'}
-            </button>
+            <div className="form-actions">
+              <button type="submit" className="button small-button save" disabled={!hasChanges || isSaving}>
+                {isSaving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
           </form>
         )}
         {error && <p className="error" role="alert">{error}</p>}
         {logo && (
-          <section>
+          <section className="used-by">
             <h2>Used by ({logo.customers.length})</h2>
             {logo.customers.length === 0 && <p className="muted">No customers use this text.</p>}
-            <ul>{logo.customers.map((customer) => <li key={customer}>{customer}</li>)}</ul>
+            <ul className="muted">{logo.customers.map((customer) => <li key={customer}>{customer}</li>)}</ul>
           </section>
         )}
       </main>

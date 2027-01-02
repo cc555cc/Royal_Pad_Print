@@ -9,6 +9,8 @@ import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import TextLogoPage from './pages/TextLogoPage.jsx'
+import PlatePage from './pages/addPlatesPage.jsx'
+import AddPlatePage from './pages/addPlatesPage.jsx'
 
 // key: another customer starts with a fresh page
 function CustomerRoute({ editMode }) {
@@ -21,6 +23,10 @@ function TextLogoRoute() {
   return <TextLogoPage key={id} logoId={Number(id)} />
 }
 
+function PlateRoute() {
+  return <PlatePage />
+}
+
 // Addresses look like .../#/search, so the site works on any web host without extra settings
 const router = createHashRouter([
   { path: '/', element: <HomePage /> },
@@ -31,6 +37,7 @@ const router = createHashRouter([
   { path: '/edit/text/:id', element: <TextLogoRoute /> },
   { path: '/add', element: <AddLogoPage /> },
   { path: '*', element: <Navigate to="/" replace /> },
+  { path: '/add/plate', element: <AddPlatePage /> },
 ])
 
 // Shows the login page or the app, following Supabase's login state
